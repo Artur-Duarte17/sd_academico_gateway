@@ -1,0 +1,86 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # Não usamos auto-descoberta; as rotas são explícitas (uma por serviço).
+          discovery:
+            locator:
+              enabled: false
+          routes:
+            - id: aluno-service
+              uri: lb://aluno-service
+              predicates:
+                - Path=/aluno/**
+              filters:
+                - StripPrefix=1
+                - AddRequestHeader=X-Forwarded-Prefix,/aluno
+            - id: disciplina-service
+              uri: lb://disciplina-service
+              predicates:
+                - Path=/disciplina/**
+              filters:
+                - StripPrefix=1
+                - AddRequestHeader=X-Forwarded-Prefix,/disciplina
+            - id: turma-service
+              uri: lb://turma-service
+              predicates:
+                - Path=/turma/**
+              filters:
+                - StripPrefix=1
+                - AddRequestHeader=X-Forwarded-Prefix,/turma
+            - id: matricula-service
+              uri: lb://matricula-service
+              predicates:
+                - Path=/matricula/**
+              filters:
+                - StripPrefix=1
+                - AddRequestHeader=X-Forwarded-Prefix,/matricula
+            - id: notificacao-service
+              uri: lb://notificacao-service
+              predicates:
+                - Path=/notificacao/**
+              filters:
+                - StripPrefix=1
+                - AddRequestHeader=X-Forwarded-Prefix,/notificacao
+            - id: historico-service
+              uri: lb://historico-service
+              predicates:
+                - Path=/historico/**
+              filters:
+                - StripPrefix=1
+                - AddRequestHeader=X-Forwarded-Prefix,/historico
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+
+# Swagger centralizado: uma única UI no gateway com um dropdown por serviço.
+# Cada URL é servida pelo próprio gateway (mesma origem -> sem CORS); o gateway
+# faz proxy do /v3/api-docs de cada serviço.
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: Aluno Service
+        url: /aluno/v3/api-docs
+      - name: Disciplina Service
+        url: /disciplina/v3/api-docs
+      - name: Turma Service
+        url: /turma/v3/api-docs
+      - name: Matrícula Service
+        url: /matricula/v3/api-docs
+      - name: Notificação Service
+        url: /notificacao/v3/api-docs
+      - name: Histórico Service
+        url: /historico/v3/api-docs
